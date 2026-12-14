@@ -140,7 +140,7 @@ case below.")
   (it "signals TERMINAL-SIZE-SET-FAILED with the fd and requested size for a non-terminal fd"
     ;; A regular file is a valid descriptor that is definitively not a
     ;; terminal, so the ioctl reaches the kernel and comes back ENOTTY.
-    (with-open-file (stream (cl-tty-kit/bootstrap:project-pathname "README.md")
+    (with-open-file (stream (cl-tty-kit/bootstrap:project-pathname "README.org")
                             :direction :input)
       (let ((fd (cl-tty-kit::%stream-fd stream)))
         (expect (integerp fd))

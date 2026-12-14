@@ -5,12 +5,12 @@
 # Contract impact
 
 <!-- Note any change to exported symbols, rendered ANSI output, or input event
-     shape. These are contract changes and must update README.md and the docs.
+     shape. These are contract changes and must update README.org and the docs.
      There is no CHANGELOG.md: release history lives in the GitHub Release
      description, written when the release is cut. -->
 
 - [ ] No public contract change
-- [ ] Public contract change (README.md and docs updated)
+- [ ] Public contract change (README.org and docs updated)
 
 # Verification
 
@@ -24,4 +24,4 @@ git diff --check
 - [ ] `scripts/verify.lisp` passes
 - [ ] `git diff --check` is clean
 - [ ] New public behavior has regression tests
-- [ ] Docs (`README.md`, `docs/src/`) updated where the contract changed
+- [ ] Docs (`README.org`, `docs/src/`) updated where the contract changed

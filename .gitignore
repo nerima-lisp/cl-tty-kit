@@ -35,7 +35,7 @@ coverage.dat
 # --- Credentials ---
 # Not because anyone plans to put a key here, but because the cost of the one
 # time it happens by accident is a rotation across the whole org. See
-# SUPPLY_CHAIN.md for what to do if one is committed anyway.
+# SUPPLY_CHAIN.org for what to do if one is committed anyway.
 .env
 .env.*
 !.env.example
@@ -69,10 +69,6 @@ system-index.txt
 # clweb tangle/weave output for the literate contrib (regenerate from *.clw).
 /contrib/literate/*.lisp
 /contrib/literate/*.tex
-
-# MkDocs build output. site_dir is ../site, so this lands at the repo root
-# (regenerate with `mkdocs build -f docs/mkdocs.yml`).
-/site/
 
 # Saved cores and executables. `cl-tty-kit` is the name a saved core would
 # take, and it collides with cl-tty-kit.asd only by prefix, so the negation

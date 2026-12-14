@@ -28,7 +28,7 @@ jobs:
   # so a macOS runner would have no output to check. The two-leg matrix that
   # used to carry an aarch64-darwin/macos-latest entry is deleted rather than
   # left at one element — a one-element matrix signals an intent to add more,
-  # and there is none. See PACKAGE_STANDARD.md "CI の粒度".
+  # and there is none. See PACKAGE_STANDARD.org "CI の粒度".
   check:
     name: nix flake check
     runs-on: ubuntu-latest
@@ -48,12 +48,12 @@ jobs:
 
       # Runs the SBCL test suite (checks.default), the treefmt formatting gate
       # (checks.formatting), the structural paredit lint (checks.paredit-lint)
-      # and the mkdocs --strict build (checks.docs).
+      # and the orgsite build (checks.docs).
       #
       # No --all-systems. `systems` is a single element, so it would not widen
       # the check; and it does not merely evaluate a foreign system, it realises
       # its derivations, which is how the old darwin leg failed with "platform
-      # mismatch". See PACKAGE_STANDARD.md "systems".
+      # mismatch". See PACKAGE_STANDARD.org "systems".
       - name: Check flake
         run: nix flake check --print-build-logs
 
@@ -96,7 +96,7 @@ jobs:
   # inputs, and the Nix sandbox has none.
   #
   # continue-on-error because contrib is opt-in and isolated from the core
-  # build (see contrib/README.md), so Quicklisp/network flakiness must never
+  # build (see contrib/README.org), so Quicklisp/network flakiness must never
   # block a core merge. This is the only job here allowed to be best-effort;
   # do not use it to silence a test that is supposed to fail.
   contrib:

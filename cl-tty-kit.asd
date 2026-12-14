@@ -3,10 +3,10 @@
 ;;; `load`, an editor evaluating the buffer, flake.nix parsing :version — the
 ;;; file is read in whatever package happens to be current, and an unqualified
 ;;; symbol then fails to read at all. Saying it makes the file self-contained.
-;;; See PACKAGE_STANDARD.md "asd の書き方".
+;;; See PACKAGE_STANDARD.org "asd の書き方".
 (in-package #:asdf-user)
 
-;; nerima-lisp/cl-prolog-kit and nerima-lisp/cl-weave (see docs/src/guide/logic-engine.md
+;; nerima-lisp/cl-prolog-kit and nerima-lisp/cl-weave (see docs/src/guide/logic-engine.org
 ;; and t/sgr-prolog-oracle-test.lisp) are both used only by :CL-TTY-KIT/TEST below --
 ;; cl-prolog-kit as a differential-testing oracle cross-checking the hand-written
 ;; SGR/CSI decoders, cl-weave as the test framework -- never by :CL-TTY-KIT
@@ -138,7 +138,7 @@
                (:file "src/input-monitor"))
   ;; Mandatory. Without it `asdf:test-system "cl-tty-kit"` reaches only the
   ;; :perform below; the delegation states, in the one place ASDF looks, that
-  ;; the test system is what test-op is about. See PACKAGE_STANDARD.md.
+  ;; the test system is what test-op is about. See PACKAGE_STANDARD.org.
   :in-order-to ((test-op (test-op "cl-tty-kit/test")))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))

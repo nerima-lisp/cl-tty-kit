@@ -1,0 +1,53 @@
+#+TITLE: cl-tty-kit
+=cl-tty-kit= is a small, low-dependency Common Lisp toolkit for terminal and TTY work. The goal is a tight, reusable core for building terminal applications — raw mode, ANSI escape helpers, key/mouse decoding, Unicode-aware text layout, a pure screen/diff renderer, and PTY support — without turning into a UI framework or a shell.
+
+#+begin_tip New to cl-tty-kit?
+Put the repository somewhere ASDF can see it, load the bootstrap, and render your first screen in a few lines:
+
+#+begin_src lisp
+(load "scripts/bootstrap.lisp")
+(cl-tty-kit/bootstrap:load-core-system)
+(use-package :cl-tty-kit)
+
+(let ((screen (make-screen 20 4)))
+  (screen-write-string screen 0 0 "Hi")
+  (format t "~A~%" (render-screen screen)))
+#+end_src
+
+Continue with [[file:getting-started.org][Getting Started]] → [[file:reference/compatibility.org][Compatibility]].
+
+#+end_tip
+* Explore the docs
+- *Getting Started*: How to add =cl-tty-kit= to an ASDF project, your first rendered screen, and the SBCL-only compatibility contract. [[file:getting-started.org][Getting Started]] · [[file:reference/compatibility.org][Compatibility]]
+- *Screens and Layout*: The pure =screen= / =cell= grid, box drawing, diff rendering, the double-buffered renderer, =rect= geometry, and text/progress/table widgets. [[file:guide/screen-and-rendering.org][Screen and Rendering]] · [[file:guide/layout.org][Layout]] · [[file:guide/widgets.org][Widgets]]
+- *Input and ANSI*: Streaming key/mouse decoding, kitty keyboard protocol support, bracketed paste, and the full ANSI escape-sequence helper surface. [[file:guide/input-decoding.org][Input Decoding]] · [[file:guide/mouse-input.org][Mouse Input]] · [[file:guide/ansi-helpers.org][ANSI Helpers]]
+- *Color and Text*: Color space conversions and gradients, plus display-width-aware text layout for terminals where a cell is a column, not a character. [[file:guide/color.org][Color]] · [[file:guide/text-layout.org][Text Layout]]
+- *Sessions, PTY, and Logic*: Raw mode and terminal-session lifecycle, a minimal PTY abstraction for SBCL, and the embedded Prolog-style logic engine behind the toolkit's classification rules. [[file:guide/terminal-session.org][Terminal Session]] · [[file:guide/pty.org][PTY]] · [[file:guide/logic-engine.org][Logic Engine]]
+- *Reference*: A scannable API index grouped by subsystem, the condition hierarchy, every runnable example, and the feature coverage against established terminal libraries. [[file:reference/api.org][API Reference]] · [[file:reference/conditions.org][Conditions]] · [[file:guide/examples.org][Examples]] · [[https://github.com/nerima-lisp/cl-tty-kit/blob/main/docs/notes/feature-audit.org][feature audit note]]
+
+* Status
+- *stable*: the public API is covered by the semantic-versioning guarantee below
+- requires SBCL (see [[file:reference/compatibility.org][Compatibility]]) and has a small scope
+- test-backed public API, with runnable examples in =examples/=
+- PTY support is limited to SBCL
+- local quality gates are documented in [[file:project/quality-gates.org][Quality Gates]]
+- build, test and coverage commands live in [[file:project/development.org][Development]]; the internal split is described in [[file:reference/architecture.org][Architecture]]
+- contribution, conduct and security policy are org-wide and live in [[https://github.com/nerima-lisp/.github][nerima-lisp/.github]]
+
+** API stability
+From 1.0.0 onward =cl-tty-kit= follows [[https://semver.org][semantic versioning]]. The stable surface is precisely the symbols exported from the =cl-tty-kit= package — every one is listed in the [[file:reference/api.org][API Reference]] and asserted against the live package by =t/package-introspection-test.lisp=, so that list cannot silently drift from the code.
+
+Within the 1.x series exported symbols will not be removed or renamed and existing arguments will not change meaning; new functionality arrives as added symbols or added =&key= arguments. The shape of decoded input events and the condition hierarchy rooted at =tty-kit-error= (see [[file:reference/conditions.org][Conditions]]) are part of that contract. Not covered: =%=-prefixed internals, the opt-in integrations under [[file:guide/contrib.org][Contrib]], and the repository's own build and CI plumbing. See [[file:project/release-process.org][Release Process]] for what would require a 2.0.
+
+* Non-goals
+=cl-tty-kit= stops short of an application framework:
+
+- no shell implementation
+- no full terminal emulator
+- no widget toolkit
+- no opinionated application framework
+
+See [[file:project/roadmap.org][Roadmap]] for capabilities outside the supported scope.
+
+* License
+MIT

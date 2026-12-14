@@ -92,9 +92,15 @@
 
   # `crane` for Common Lisp/ASDF; used here for FROMASDSYSTEM's tested
   # `:version` extraction, replacing this flake's own hand-rolled regex.
-  inputs.cl-nix-forge.url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+  inputs.cl-nix-forge.url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
   inputs.cl-nix-forge.inputs.nixpkgs.follows = "nixpkgs";
   inputs.cl-nix-forge.inputs.treefmt-nix.follows = "treefmt-nix";
+  inputs.cl-nix-forge.inputs.orgsite.follows = "orgsite";
+
+  inputs.orgsite = {
+    url = "github:nerima-lisp/orgsite/v0.1.0";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
     {
@@ -111,6 +117,7 @@
       cl-parser-kit,
       treefmt-nix,
       cl-nix-forge,
+      orgsite,
     }:
     let
       # x86_64-linux is what CI gates; aarch64-darwin is the development
@@ -118,7 +125,7 @@
       # -- comes from this one list, so leaving aarch64-darwin out takes `nix
       # build` and `nix develop` off the development machine as well. That trade
       # was made on 2026-08-01 and reverted on 2026-08-02; aarch64-darwin carries
-      # no CI gate, which PACKAGE_STANDARD.md's "systems" section accepts
+      # no CI gate, which PACKAGE_STANDARD.org's "systems" section accepts
       # explicitly. aarch64-linux and x86_64-darwin are nobody's verification and
       # are not declared.
       systems = [
@@ -131,7 +138,7 @@
       # treefmt drives `nix fmt` and the checks.formatting gate. Scope is Nix
       # only: nixfmt is a low-diff, no-footgun formatter, whereas a YAML
       # formatter mangles the GitHub Actions `on:` key and reformatting
-      # Markdown would churn all 24 docs pages for no gain.
+      # Org would churn all 24 docs pages for no gain.
       treefmtEval = forAllSystems (
         system:
         treefmt-nix.lib.evalModule (pkgsFor system) {
@@ -251,8 +258,9 @@
       # copy on disk.
       # `meta.description` is what `nix flake show` renders and what
       # `nix flake check` warns about when absent; these four apps are this
-      # project's documented entry points (README, docs/src/getting-started.md,
-      # RELEASING.md), so they carry one.
+      # project's documented entry points (README.org,
+      # docs/src/getting-started.org, docs/src/project/release-process.org),
+      # so they carry one.
       # `script` is a path relative to the repository root, so the test entry
       # point can live at the root (run-tests.lisp, per the org standard)
       # while the other three stay under scripts/.
@@ -275,40 +283,6 @@
         meta = { inherit description; };
       };
 
-      # `nix build .#docs` -- a hermetic, offline MkDocs (Material) build so
-      # publishing to GitHub Pages never depends on a bare `pip install`
-      # inside CI. Material for MkDocs bundles all of its own assets, so no
-      # network access is required inside the Nix sandbox. Restricting `src`
-      # to just mkdocs.yml and docs/src keeps this derivation's cache key
-      # from changing on unrelated source/test edits, and `--strict` promotes
-      # a broken internal link or an unlisted nav page to a build failure
-      # instead of a silent gap once this is live.
-      mkDocs =
-        pkgs:
-        pkgs.stdenvNoCC.mkDerivation {
-          pname = "cl-tty-kit-docs";
-          version = projectVersion;
-          src = pkgs.lib.fileset.toSource {
-            root = ./docs;
-            fileset = pkgs.lib.fileset.unions [
-              ./docs/mkdocs.yml
-              ./docs/src
-            ];
-          };
-          nativeBuildInputs = [ pkgs.python3Packages.mkdocs-material ];
-          buildPhase = ''
-            runHook preBuild
-            ${pkgs.coreutils}/bin/timeout --kill-after=30s 300 \
-              mkdocs build --strict --config-file mkdocs.yml --site-dir "$out"
-            runHook postBuild
-          '';
-          dontInstall = true;
-          meta = {
-            description = "Rendered MkDocs (Material) documentation for cl-tty-kit";
-            homepage = "https://github.com/nerima-lisp/cl-tty-kit";
-            license = pkgs.lib.licenses.mit;
-          };
-        };
     in
     {
       # `nix fmt` entry point.
@@ -318,6 +292,7 @@
         system:
         let
           pkgs = pkgsFor system;
+          cl = cl-nix-forge.lib.${system};
           src = sourceFor pkgs;
         in
         {
@@ -368,7 +343,21 @@
                   rm -rf "$work"
               '';
 
-          docs = mkDocs pkgs;
+          # `nix build .#docs` -- the hermetic, offline orgsite build.
+          # `checks.docs` below runs this same derivation, so a broken link or
+          # a page missing from the nav fails the pull request rather than
+          # only the post-merge deploy.
+          docs = cl.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = orgsite.packages.${system}.default;
+            pname = "cl-tty-kit-docs";
+            version = projectVersion;
+            meta = {
+              description = "Documentation for cl-tty-kit";
+              homepage = "https://github.com/nerima-lisp/cl-tty-kit";
+              license = pkgs.lib.licenses.mit;
+            };
+          };
         }
       );
 
@@ -408,11 +397,11 @@
           # which is what turns `nix fmt` from a suggestion into a gate.
           formatting = treefmtEval.${system}.config.build.check self;
 
-          # packages.docs runs `mkdocs build --strict`, so a broken link or a
-          # page missing from the nav fails here. Without it in `checks` the
-          # docs are only built by docs.yml, which runs *after* the merge to
-          # main - so such a break surfaces as a failed deploy rather than as
-          # a failed pull request.
+          # packages.docs runs `orgsite build`, so a broken link or a page
+          # missing from the nav fails here. Without it in `checks` the docs
+          # are only built by docs.yml, which runs *after* the merge to main -
+          # so such a break surfaces as a failed deploy rather than as a failed
+          # pull request.
           docs = self.packages.${system}.docs;
         }
       );

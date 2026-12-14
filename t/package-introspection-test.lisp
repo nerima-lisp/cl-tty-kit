@@ -92,7 +92,7 @@
           (expect symbol)
           (expect status :to-be :external))))
     ;; Equality, not just containment. The export set used to be pinned by
-    ;; README.md's API Overview, which the README could no longer carry once it
+    ;; README.org's API Overview, which the README could no longer carry once it
     ;; was capped at 150 lines. +expected-external-symbols+ takes over that role,
     ;; so adding or removing an export still has to be a deliberate edit to test
     ;; data rather than something that happens silently.

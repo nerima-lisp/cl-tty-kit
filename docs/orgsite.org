@@ -1,0 +1,32 @@
+#+TITLE: cl-tty-kit
+#+DESCRIPTION: A small, low-dependency Common Lisp terminal toolkit — raw mode, ANSI helpers, input/mouse decoding, Unicode-aware layout, a screen/diff renderer, and PTY support for SBCL.
+#+SITE_URL: https://nerima-lisp.github.io/cl-tty-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-tty-kit
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting Started]]
+- Guide
+  - [[file:src/guide/screen-and-rendering.org][Screen and Rendering]]
+  - [[file:src/guide/layout.org][Layout and Rects]]
+  - [[file:src/guide/widgets.org][Widgets]]
+  - [[file:src/guide/animation.org][Animation]]
+  - [[file:src/guide/input-decoding.org][Input Decoding]]
+  - [[file:src/guide/mouse-input.org][Mouse Input]]
+  - [[file:src/guide/ansi-helpers.org][ANSI Helpers]]
+  - [[file:src/guide/color.org][Color]]
+  - [[file:src/guide/text-layout.org][Text Layout and Unicode Width]]
+  - [[file:src/guide/terminal-session.org][Terminal Session and Raw Mode]]
+  - [[file:src/guide/pty.org][PTY]]
+  - [[file:src/guide/logic-engine.org][Logic Engine (Prolog)]]
+  - [[file:src/guide/examples.org][Examples]]
+  - [[file:src/guide/contrib.org][Optional Integrations]]
+- Reference
+  - [[file:src/reference/api.org][API]]
+  - [[file:src/reference/architecture.org][Architecture]]
+  - [[file:src/reference/conditions.org][Conditions]]
+  - [[file:src/reference/compatibility.org][Compatibility]]
+- Project
+  - [[file:src/project/development.org][Development]]
+  - [[file:src/project/quality-gates.org][Quality Gates]]
+  - [[file:src/project/release-process.org][Release Process]]
+  - [[file:src/project/roadmap.org][Roadmap]]

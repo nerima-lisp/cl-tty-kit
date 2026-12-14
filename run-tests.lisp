@@ -3,7 +3,7 @@
 ;;;;     sbcl --script run-tests.lisp
 ;;;;
 ;;;; The org standard puts this file at the repository root (see
-;;;; PACKAGE_STANDARD.md), because it is what flake.nix's `checks.default` and
+;;;; PACKAGE_STANDARD.org), because it is what flake.nix's `checks.default` and
 ;;;; `apps.test` invoke and what a reader looks for first. This is the sole
 ;;;; supported Lisp-level test entry point.
 ;;;;
