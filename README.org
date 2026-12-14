@@ -25,7 +25,7 @@ Added in 1.8.0: the kit builds the sequences a shell prompt emits and parses the
 - OSC 133 prompt marks: =ansi-prompt-start=, =ansi-command-start=, =ansi-command-output-start=, =ansi-command-finished=.
 - OSC 7 working directory: =ansi-set-working-directory=.
 - Desktop notifications over OSC 777, OSC 9, or kitty's OSC 99: =ansi-notify= with =:protocol=.
-- Queries and their reply decoders: XTVERSION (=ansi-request-terminal-version=, =decode-terminal-version=), DECRQM/DECRPM (=ansi-request-mode=, =decode-mode-report=), kitty keyboard flags (=ansi-request-keyboard-enhancements=, =decode-keyboard-enhancements-report=), and kitty graphics support (=ansi-request-kitty-graphics=, =decode-kitty-graphics-report=, added in 1.10.0).
+- Queries and their reply decoders: XTVERSION (=ansi-request-terminal-version=, =decode-terminal-version=), DECRQM/DECRPM (=ansi-request-mode=, =decode-mode-report=), kitty keyboard flags (=ansi-request-keyboard-enhancements=, =decode-keyboard-enhancements-report=), and kitty graphics support (=ansi-request-kitty-graphics=, =decode-kitty-graphics-report=, added in 1.10.0; the query id is limited to 1-999999999 because the decoder reads at most nine digits).
 
 For grapheme clusters, =next-grapheme-boundary=, =do-grapheme-boundaries=, =grapheme-boundaries= (with =:into=), and =string-display-width= walk a string without allocating, using the same width table as =string-width=. See [[https://nerima-lisp.github.io/cl-tty-kit/guide/text-layout/][Text Layout]] and [[https://nerima-lisp.github.io/cl-tty-kit/guide/ansi-helpers/][ANSI Helpers]].
 

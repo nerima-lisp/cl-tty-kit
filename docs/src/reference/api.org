@@ -48,6 +48,8 @@ String builders for escape sequences — cursor motion, screen/mode control, OSC
 | Session / misc             | =ansi-bell=, =ansi-reset-terminal=, =ansi-begin-synchronized-update=, =ansi-end-synchronized-update=                                                                                                                                                                                   |
 | SGR attributes             | =ansi-default-foreground=, =ansi-default-background=, =ansi-bold=, =ansi-dim=, =ansi-italic=, =ansi-underline=, =ansi-blink=, =ansi-reverse=, =ansi-hidden=, =ansi-strikethrough=, =ansi-reset-style=, =ansi-sgr=                                                                      |
 
+=ansi-request-kitty-graphics= accepts an =:id= from 1 to 999999999, because =decode-kitty-graphics-report= reads at most nine digits of the echoed id.
+
 * Input decoding
 Terminal input to =key-event= objects, plus reverse SGR/report parsers. See [[file:../guide/input-decoding.org][Input Decoding]].
 

@@ -149,8 +149,18 @@
             :to-equal (%esc "_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA" (string #\Esc) "\\"))
     (expect (ansi-request-kitty-graphics :id 7)
             :to-equal (%esc "_Gi=7,s=1,v=1,a=q,t=d,f=24;AAAA" (string #\Esc) "\\")))
+  (it "round-trips the largest accepted id through the decoder"
+    (let* ((query (ansi-request-kitty-graphics :id 999999999))
+           (id-field (subseq query 3 (position #\, query)))
+           (reply (%esc "_G" id-field ";OK" (string #\Esc) "\\")))
+      (expect id-field :to-equal "i=999999999")
+      (multiple-value-bind (id ok-p message consumed) (decode-kitty-graphics-report reply)
+        (expect id :to-be 999999999)
+        (expect ok-p :to-be t)
+        (expect message :to-equal "OK")
+        (expect consumed :to-be (length reply)))))
   (it "rejects an id that is not a positive 32-bit integer"
-    (dolist (id (list 0 -1 4294967296 "1" nil 1.5))
+    (dolist (id (list 0 -1 1000000000 4294967295 4294967296 "1" nil 1.5))
       (expect-non-type-error (ansi-request-kitty-graphics :id id)))))
 
 (describe "decode-kitty-graphics-report"

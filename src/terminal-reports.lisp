@@ -106,12 +106,12 @@ is not a complete report. Pairs with ANSI-REQUEST-KEYBOARD-ENHANCEMENTS."
 
 (defun ansi-request-kitty-graphics (&key (id 31))
   "Return the kitty graphics protocol support query: an `a=q' APC that carries a
-1x1 RGB pixel and never displays it. ID is a positive integer that the reply
-echoes. A supporting terminal replies `ESC _ G i=ID ; OK ESC \\\\' (or an error
+1x1 RGB pixel and never displays it. ID is an integer from 1 to 999999999 that the
+reply echoes; the limit is the nine digits DECODE-KITTY-GRAPHICS-REPORT reads. A supporting terminal replies `ESC _ G i=ID ; OK ESC \\\\' (or an error
 text), which DECODE-KITTY-GRAPHICS-REPORT parses. A terminal without the
 protocol sends no reply, so callers should pair this with DA1 to bound the wait."
-  (unless (typep id '(integer 1 4294967295))
-    (error "Kitty graphics id must be an integer from 1 to 4294967295: ~S." id))
+  (unless (typep id '(integer 1 999999999))
+    (error "Kitty graphics id must be an integer from 1 to 999999999: ~S." id))
   (format nil "~C_Gi=~D,s=1,v=1,a=q,t=d,f=24;AAAA~C\\" +escape+ id +escape+))
 
 (defun decode-kitty-graphics-report (input &key (start 0))
