@@ -24,7 +24,7 @@
   inputs.cl-prolog-kit.inputs.cl-weave.follows = "cl-weave";
   inputs.cl-prolog-kit.inputs.paredit-cli.follows = "paredit-cli";
 
-  inputs.cl-weave.url = "github:nerima-lisp/cl-weave/v1.3.0";
+  inputs.cl-weave.url = "github:nerima-lisp/cl-weave/v1.7.0";
   inputs.cl-weave.inputs.nixpkgs.follows = "nixpkgs";
   inputs.cl-weave.inputs.paredit-cli.follows = "paredit-cli";
 
@@ -64,7 +64,7 @@
   inputs.cl-boundary-kit.url = "github:nerima-lisp/cl-boundary-kit/v2.3.0";
   inputs.cl-boundary-kit.flake = false;
 
-  inputs.cl-date-kit.url = "github:nerima-lisp/cl-date-kit/v1.0.0";
+  inputs.cl-date-kit.url = "github:nerima-lisp/cl-date-kit/v1.2.0";
   inputs.cl-date-kit.flake = false;
 
   inputs.cl-host-kit.url = "github:nerima-lisp/cl-host-kit/v0.3.1";
