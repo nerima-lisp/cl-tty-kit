@@ -7,7 +7,7 @@
     (:homepage . "https://github.com/nerima-lisp/cl-tty-kit")
     (:bug-tracker . "https://github.com/nerima-lisp/cl-tty-kit/issues")
     (:source-control . (:git "https://github.com/nerima-lisp/cl-tty-kit.git"))
-    (:version . "1.9.1")))
+    (:version . "1.10.0")))
 
 (defparameter +expected-external-symbols+ '("CHAR-WIDTH"
     "STRING-WIDTH"
@@ -146,6 +146,8 @@
     "ANSI-REQUEST-TERMINAL-VERSION"
     "ANSI-REQUEST-MODE"
     "ANSI-REQUEST-KEYBOARD-ENHANCEMENTS"
+    "ANSI-REQUEST-KITTY-GRAPHICS"
+    "DECODE-KITTY-GRAPHICS-REPORT"
     "ANSI-PROMPT-START"
     "ANSI-COMMAND-START"
     "ANSI-COMMAND-OUTPUT-START"

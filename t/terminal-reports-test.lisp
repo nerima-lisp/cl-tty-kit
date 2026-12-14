@@ -142,3 +142,78 @@
   (it "declines an out-of-range START"
     (expect (nth-value 1 (decode-keyboard-enhancements-report (%esc "[?1u") :start 4))
             :to-be 0)))
+
+(describe "ansi-request-kitty-graphics"
+  (it "emits the a=q query with the default and a custom id"
+    (expect (ansi-request-kitty-graphics)
+            :to-equal (%esc "_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA" (string #\Esc) "\\"))
+    (expect (ansi-request-kitty-graphics :id 7)
+            :to-equal (%esc "_Gi=7,s=1,v=1,a=q,t=d,f=24;AAAA" (string #\Esc) "\\")))
+  (it "rejects an id that is not a positive 32-bit integer"
+    (dolist (id (list 0 -1 4294967296 "1" nil 1.5))
+      (expect-non-type-error (ansi-request-kitty-graphics :id id)))))
+
+(describe "decode-kitty-graphics-report"
+  (let ((ok (%esc "_Gi=31;OK" (string #\Esc) "\\")))
+    (it "decodes an OK reply"
+      (multiple-value-bind (id ok-p message consumed) (decode-kitty-graphics-report ok)
+        (expect id :to-be 31)
+        (expect ok-p :to-be t)
+        (expect message :to-equal "OK")
+        (expect consumed :to-be (length ok))))
+    (it "decodes an error reply, keeping the terminal's message"
+      (let ((report (%esc "_Gi=31;ENOENT:Unsupported" (string #\Esc) "\\")))
+        (multiple-value-bind (id ok-p message consumed) (decode-kitty-graphics-report report)
+          (expect id :to-be 31)
+          (expect ok-p :to-be-falsy)
+          (expect message :to-equal "ENOENT:Unsupported")
+          (expect consumed :to-be (length report)))))
+    (it "finds the i key among other keys"
+      (multiple-value-bind (id ok-p) (decode-kitty-graphics-report
+                                      (%esc "_Ga=q,i=9,I=2;OK" (string #\Esc) "\\"))
+        (expect id :to-be 9)
+        (expect ok-p :to-be t)))
+    (it "declines every proper prefix"
+      (expect (%every-proper-prefix-declined-p #'decode-kitty-graphics-report ok)
+              :to-be-truthy))
+    (it "decodes between other sequences and excludes trailing data"
+      (let ((input (concatenate 'string (%esc "[?62;4c") ok (%esc "[1;5R"))))
+        (multiple-value-bind (id ok-p message consumed)
+            (decode-kitty-graphics-report input :start (length (%esc "[?62;4c")))
+          (expect id :to-be 31)
+          (expect ok-p :to-be t)
+          (expect message :to-equal "OK")
+          (expect consumed :to-be (length ok)))
+        (expect (nth-value 3 (decode-kitty-graphics-report input)) :to-be 0)))
+    (it "decodes octet input, counting characters"
+      (multiple-value-bind (id ok-p message consumed)
+          (decode-kitty-graphics-report
+           (%octets (%esc "_Gi=2;E" (string (code-char #xE9)) (string #\Esc) "\\")))
+        (expect id :to-be 2)
+        (expect ok-p :to-be-falsy)
+        (expect message :to-equal (format nil "E~C" (code-char #xE9)))
+        (expect consumed :to-be 11)))
+    (it "declines malformed replies"
+      (dolist (input (list (%esc "_Gi=31;OK")
+                           (%esc "_Gi=31;OK" (string (code-char 7)))
+                           (%esc "_Gi=31" (string #\Esc) "\\")
+                           (%esc "_G;OK" (string #\Esc) "\\")
+                           (%esc "_Ga=q;OK" (string #\Esc) "\\")
+                           (%esc "_Gi=;OK" (string #\Esc) "\\")
+                           (%esc "_Gi=0;OK" (string #\Esc) "\\")
+                           (%esc "_Gi=x;OK" (string #\Esc) "\\")
+                           (%esc "_Gj=31;OK" (string #\Esc) "\\")
+                           (%esc "_Gi=31;O" (string #\Esc) "K" (string #\Esc) "\\")
+                           (%esc "_Gi=" (make-string 40 :initial-element #\9) ";OK"
+                                 (string #\Esc) "\\")
+                           (%esc "^Gi=31;OK" (string #\Esc) "\\")
+                           (%esc "P>|x" (string #\Esc) "\\")
+                           "_Gi=31;OK"))
+        (multiple-value-bind (id ok-p message consumed) (decode-kitty-graphics-report input)
+          (expect id :to-be-falsy)
+          (expect ok-p :to-be-falsy)
+          (expect message :to-be-falsy)
+          (expect consumed :to-be 0))))
+    (it "declines an out-of-range START"
+      (dolist (start (list -1 1.5 (length ok) 99 nil))
+        (expect (nth-value 3 (decode-kitty-graphics-report ok :start start)) :to-be 0)))))

@@ -103,3 +103,56 @@ is not a complete report. Pairs with ANSI-REQUEST-KEYBOARD-ENHANCEMENTS."
         (if (and flags (< flags-end limit) (char= (char string flags-end) #\u))
             (values flags (- (1+ flags-end) start))
             (values nil 0))))))
+
+(defun ansi-request-kitty-graphics (&key (id 31))
+  "Return the kitty graphics protocol support query: an `a=q' APC that carries a
+1x1 RGB pixel and never displays it. ID is a positive integer that the reply
+echoes. A supporting terminal replies `ESC _ G i=ID ; OK ESC \\\\' (or an error
+text), which DECODE-KITTY-GRAPHICS-REPORT parses. A terminal without the
+protocol sends no reply, so callers should pair this with DA1 to bound the wait."
+  (unless (typep id '(integer 1 4294967295))
+    (error "Kitty graphics id must be an integer from 1 to 4294967295: ~S." id))
+  (format nil "~C_Gi=~D,s=1,v=1,a=q,t=d,f=24;AAAA~C\\" +escape+ id +escape+))
+
+(defun decode-kitty-graphics-report (input &key (start 0))
+  "Decode a kitty graphics reply `ESC _ G KEY=VALUE,... ; MESSAGE ESC \\\\' from
+INPUT at START. Returns (VALUES ID OK-P MESSAGE CONSUMED): ID is the `i' key,
+MESSAGE the text after the semicolon, and OK-P is true when MESSAGE is `OK'
+(any other MESSAGE is the terminal's error text, e.g. `ENOENT:...'). Returns
+(VALUES NIL NIL NIL 0) when INPUT at START is not a complete reply carrying an
+`i' key, which is also what an unsupported terminal produces. Only the ESC
+backslash terminator is accepted. Pairs with ANSI-REQUEST-KITTY-GRAPHICS."
+  (let* ((string (%input->string input))
+         (limit (length string)))
+    (block nil
+      (unless (%report-start-p string start limit "_G")
+        (return (values nil nil nil 0)))
+      (let* ((control-start (+ start 3))
+             (end (position-if #'%terminal-control-character-p string
+                               :start control-start :end limit))
+             (semicolon (and end (position #\; string :start control-start :end end))))
+        (unless (and semicolon
+                     (char= (char string end) +escape+)
+                     (< (1+ end) limit)
+                     (char= (char string (1+ end)) #\\))
+          (return (values nil nil nil 0)))
+        (let ((id (%kitty-graphics-report-id string control-start semicolon))
+              (message (subseq string (1+ semicolon) end)))
+          (if id
+              (values id (string= message "OK") message (- (+ end 2) start))
+              (values nil nil nil 0)))))))
+
+(defun %kitty-graphics-report-id (string start end)
+  "Return the positive integer value of the `i' key among the comma-separated
+KEY=VALUE pairs in STRING between START and END, or NIL when it is absent or
+not a decimal number."
+  (loop with field-start = start
+        for comma = (position #\, string :start field-start :end end)
+        for field-end = (or comma end)
+        do (when (and (< (1+ field-start) field-end)
+                      (char= (char string field-start) #\i)
+                      (char= (char string (1+ field-start)) #\=))
+             (let ((id (%parse-mouse-uint string (+ field-start 2) field-end)))
+               (return (and id (plusp id) id))))
+           (unless comma (return nil))
+           (setf field-start (1+ comma))))
