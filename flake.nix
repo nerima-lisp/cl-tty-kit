@@ -19,7 +19,7 @@
   # distributed by Quicklisp, and this project keeps no vendored copy of any:
   # these flake inputs are the only source of all three, put on
   # CL_SOURCE_REGISTRY by every app/check/devShell below.
-  inputs.cl-prolog-kit.url = "github:nerima-lisp/cl-prolog-kit/v1.5.0";
+  inputs.cl-prolog-kit.url = "github:nerima-lisp/cl-prolog-kit/v1.7.0";
   inputs.cl-prolog-kit.inputs.nixpkgs.follows = "nixpkgs";
   inputs.cl-prolog-kit.inputs.cl-weave.follows = "cl-weave";
   inputs.cl-prolog-kit.inputs.paredit-cli.follows = "paredit-cli";
@@ -49,7 +49,7 @@
   # `cl-concurrent-kit-lib`'s `lispLibs` at build time and by
   # `clSourceRegistryFor` at script time, both of which must list the same
   # closure.
-  inputs.cl-concurrent-kit.url = "github:nerima-lisp/cl-concurrent-kit/v0.6.1";
+  inputs.cl-concurrent-kit.url = "github:nerima-lisp/cl-concurrent-kit/v0.8.0";
   inputs.cl-concurrent-kit.flake = false;
 
   # cl-concurrent-kit's own ASDF dependency closure, new as of its v0.6.1:
@@ -73,7 +73,7 @@
   # paredit-cli provides structural S-expression tooling for this repo's
   # Lisp sources: a dev-shell binary for structural refactors and a
   # structural-parse lint gate reused in `checks`.
-  inputs.paredit-cli.url = "github:nerima-lisp/paredit-cli/v1.5.0";
+  inputs.paredit-cli.url = "github:nerima-lisp/paredit-cli/v1.7.5";
   inputs.paredit-cli.inputs.nixpkgs.follows = "nixpkgs";
 
   # contrib/cl-parser-kit-csi-grammar.lisp's dependency: an opt-in second,
